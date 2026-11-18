@@ -148,7 +148,7 @@ ona_bootstrap() {
   HOMEBREW_BUNDLE_NO_UPGRADE=1 install-apps
   time_end=$(date +%s)
   echo "Brew bundle completed in $((time_end - time_start)) seconds"
-  npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+  command -v pi >/dev/null 2>&1 || npm install -g --ignore-scripts @earendil-works/pi-coding-agent
   echo "Restoring git ignore"
   cat ~/.config/git/ignore > .git/info/exclude
 }
@@ -164,7 +164,6 @@ ona_create(){
     --inactivity-timeout 8h \
     --name "$(random-name)" \
     --logs
-  echo "Created and set new environment as context: $(ona env get -f id). Installing brew".
-  ona environment ssh $(ona env get -f id) -- -t 'zsh -ic "ona_bootstrap"'
+  echo "Created and set new environment as context: $(ona env get -f id).".
   _ona_refresh_cache
 }
