@@ -48,11 +48,6 @@ function code(){
 }
 
 
-# Diagnostic: test VS Code discovery before the rest of the overlay.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
-
 export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
 export VANTA_LINT_HOOK_ON_EDIT_ENABLED="false"
 
@@ -94,9 +89,17 @@ alias sm="docker compose up --detach mongo.internal"
 alias rstc="restart_container"
 alias rstc_w="restart_container web.internal"
 alias rstc_wc="restart_container obsidian_web-client.internal_1"
-alias cat="bat"
+# Diagnostic: leave cat unaliased only for Ona's no-TTY shell.
+if [[ -z "$IS_ON_ONA" || -t 0 || -t 1 ]]; then
+  alias cat="bat"
+fi
 alias logs_web="docker compose logs web.internal --tail 100 --no-log-prefix"
 alias logs_wc="docker compose logs web-client.internal --tail 100 --no-log-prefix"
+
+# Diagnostic: stop after the aliases while testing the cat alias.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
 
 # dont let homebrew version mess with system python
 alias python3="/usr/bin/python3"
