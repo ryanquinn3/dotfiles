@@ -13,11 +13,6 @@
 export DEV_LOG_FORMAT="json"
 export DOCKER_CONFIG=$HOME/.docker
 
-# Diagnostic: stop before VS Code discovery in Ona no-TTY shells.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
-
 # vscode bindings to make separate terminals be able to connect to vscode remote
 function vscode_server_bin_path(){
   ls -td "$HOME"/.vscode-server/cli/servers/Stable-*(N) 2>/dev/null | head -1
@@ -52,6 +47,11 @@ function code(){
   command code --reuse-window "$@"
 }
 
+
+# Diagnostic: test VS Code discovery before the rest of the overlay.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
 
 export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
 export VANTA_LINT_HOOK_ON_EDIT_ENABLED="false"
