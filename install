@@ -159,35 +159,8 @@ backup_rc_file "$HOME/.zshenv"
 
 setup_oh_my_zsh
 
-# Set the login shell and log enough context to diagnose Ona startup stalls.
-zsh_path=$(command -v zsh) || { echo "Cannot find zsh" >&2; exit 1; }
-echo "Shell setup: uid=$(id -u) user=$(id -un) USER=$USER HOME=$HOME SHELL=${SHELL:-unset} zsh=$zsh_path"
-login_shell=${SHELL:-}
-if command -v getent >/dev/null 2>&1; then
-	passwd_shell=$(getent passwd "$USER" | cut -d: -f7)
-	echo "Shell setup: passwd shell before chsh: ${passwd_shell:-unknown}"
-	[[ -n "$passwd_shell" ]] && login_shell=$passwd_shell
-fi
-if [ "$login_shell" != "$zsh_path" ]; then
-	echo "Shell setup: running chsh for $USER"
-	sudo chsh -s "$zsh_path" "$USER" || { echo "Shell setup: chsh failed" >&2; exit 1; }
-	echo "Shell setup: chsh completed"
-else
-	echo "Shell setup: login shell already matches zsh; skipping chsh"
-fi
-if command -v getent >/dev/null 2>&1; then
-	echo "Shell setup: passwd shell after chsh: $(getent passwd "$USER" | cut -d: -f7)"
-fi
-
-# Deliberately no timeout: if login-interactive startup hangs, leave the last
-# log marker and process visible during Ona's dotfiles installation.
-if [[ -n "$IS_ON_ONA" ]]; then
-	echo "Shell setup: starting login-interactive zsh probe (no timeout)"
-	"$zsh_path" -lic 'echo "Shell setup: login-interactive zsh command reached"' </dev/null
-	probe_status=$?
-	echo "Shell setup: login-interactive zsh probe exited with status $probe_status"
-	(( probe_status == 0 )) || exit "$probe_status"
-fi
+# # make sure default shell is set to zsh
+sudo chsh "$(id -un)" --shell "$(command -v zsh)"
 
 
 echo "Run \"source ~/.zshrc\" to load the new zsh config."
