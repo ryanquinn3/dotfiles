@@ -64,7 +64,6 @@ _CLAUDE_DEFAULT_ARGS=(--permission-mode auto)
 export DEV_WORKSPACE_DIR=".ai-dev"
 export DEV_ARCHIVE_DIR="$HOME/ai-dev-archives"
 export DEV_S3_ARCHIVE_PREFIX="s3://vanta-dev-codespace-assets/ryanquinn3/ai-dev-archives"
-export CDE_DISPLAY_NAME=$(ona environment get -f Id)
 
 WC_PKG="@vanta/web-client"
 
@@ -103,12 +102,6 @@ alias pr_create="gh pr create --draft --editor --template pull_request_template.
 export FZF_DEFAULT_COMMAND="$SHELL -c 'fd --hidden --strip-cwd-prefix --exclude .git --no-ignore-vcs'"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="$SHELL -c 'fd --type=d --hidden --strip-cwd-prefix --exclude .git --no-ignore-vcs'"
-
-# Set the global tmux env var so panes can show the CDE name, but only when a
-# tmux server is actually running (avoids a connect error in bare ssh shells).
-if [ -z "$TMUX" ] && tmux has-session 2>/dev/null; then
-  tmux setenv -g CDE_DISPLAY_NAME "$CDE_DISPLAY_NAME"
-fi
 
 # Functions
 
