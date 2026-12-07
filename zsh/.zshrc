@@ -1,3 +1,10 @@
+# Ona's devcontainer tooling may run interactive login shells without a TTY
+# to inspect the environment. Avoid terminal plugins and commands in that case;
+# real terminal sessions still load the full interactive configuration.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
+
 # Set ZSHRC_PROFILE=1 before launching zsh to profile startup;
 # the matching `zprof` report is printed at the end of this file.
 [ -n "$ZSHRC_PROFILE" ] && zmodload zsh/zprof
