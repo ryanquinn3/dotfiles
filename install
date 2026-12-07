@@ -155,21 +155,15 @@ backup_rc_file "$HOME/.zshenv"
 
 ./stow.sh
 
-# Ona runs more user commands after this installer. Leave the image's login
-# shell in place; Zsh and its dotfiles are still available in a terminal.
-if [[ -n "$IS_ON_ONA" ]]; then
-	CHSH=no RUNZSH=no setup_oh_my_zsh
-	echo "Ona: kept the image login shell. Run 'exec zsh -l' in a terminal to use Zsh."
-	exit 0
-fi
+
 
 setup_oh_my_zsh
 
-# make sure default shell is set to zsh
-zsh_path=$(which zsh)
-if [ "$SHELL" != "$zsh_path" ]; then
-	sudo chsh -s "$zsh_path" "$USER"
-fi
+# # make sure default shell is set to zsh
+# zsh_path=$(which zsh)
+# if [ "$SHELL" != "$zsh_path" ]; then
+# 	sudo chsh -s "$zsh_path" "$USER"
+# fi
 
 
 echo "Run \"source ~/.zshrc\" to load the new zsh config."

@@ -163,7 +163,10 @@ ona_create(){
     --set-as-context \
     --inactivity-timeout 8h \
     --name "$(random-name)" \
-    --logs
-  echo "Created and set new environment as context: $(ona env get -f id).".
-  _ona_refresh_cache
+    --logs || return $?
+  local env_id
+  env_id=$(ona env get -f id) || return $?
+  [[ -n "$env_id" ]] || { echo "Created environment, but could not determine its ID." >&2; return 1; }
+  echo "Created and set new environment as context: $env_id."
+  _ona_refresh_cache || echo "Warning: could not refresh Ona environment cache." >&2
 }
