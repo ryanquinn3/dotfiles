@@ -93,14 +93,14 @@ zstyle ':fzf-tab:*' switch-group ',' '.'
 
 # load topic files (cross-platform), then the machine-specific host overlay last
 for f in ~/.zsh/*.zsh(N); do source "$f"; done
-# Diagnostic: test topic files while skipping the host overlay for Ona probes.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
 if [[ -n "$IS_ON_ONA" ]]; then
   source ~/.zsh/host/cde.zsh
 elif [[ $OSTYPE == 'darwin'* ]]; then
   source ~/.zsh/host/macos.zsh
+fi
+# Diagnostic: skip later tool initialization for Ona probes.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
 fi
 
 # if zoxide is installed, initialize it

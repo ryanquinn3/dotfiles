@@ -93,6 +93,11 @@ alias cat="bat"
 alias logs_web="docker compose logs web.internal --tail 100 --no-log-prefix"
 alias logs_wc="docker compose logs web-client.internal --tail 100 --no-log-prefix"
 
+# Diagnostic: only load the first half of the overlay for Ona no-TTY probes.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
+
 # dont let homebrew version mess with system python
 alias python3="/usr/bin/python3"
 
