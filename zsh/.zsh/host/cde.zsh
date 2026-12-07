@@ -89,10 +89,8 @@ alias sm="docker compose up --detach mongo.internal"
 alias rstc="restart_container"
 alias rstc_w="restart_container web.internal"
 alias rstc_wc="restart_container obsidian_web-client.internal_1"
-# Diagnostic: leave cat unaliased only for Ona's no-TTY shell.
-if [[ -z "$IS_ON_ONA" || -t 0 || -t 1 ]]; then
-  alias cat="bat"
-fi
+# Diagnostic control: enable the cat alias for the no-TTY probe too.
+alias cat="bat"
 alias logs_web="docker compose logs web.internal --tail 100 --no-log-prefix"
 alias logs_wc="docker compose logs web-client.internal --tail 100 --no-log-prefix"
 
