@@ -98,11 +98,6 @@ if [[ -n "$IS_ON_ONA" ]]; then
 elif [[ $OSTYPE == 'darwin'* ]]; then
   source ~/.zsh/host/macos.zsh
 fi
-# Diagnostic: skip later tool initialization for Ona probes.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
-
 # if zoxide is installed, initialize it
 [ -x "$(command -v zoxide)" ] && eval "$(zoxide init zsh)"
 

@@ -89,15 +89,12 @@ alias sm="docker compose up --detach mongo.internal"
 alias rstc="restart_container"
 alias rstc_w="restart_container web.internal"
 alias rstc_wc="restart_container obsidian_web-client.internal_1"
-# Diagnostic control: enable the cat alias for the no-TTY probe too.
-alias cat="bat"
+# Keep cat usable on fresh environments where bat is not installed yet.
+if (( $+commands[bat] )); then
+  alias cat="bat"
+fi
 alias logs_web="docker compose logs web.internal --tail 100 --no-log-prefix"
 alias logs_wc="docker compose logs web-client.internal --tail 100 --no-log-prefix"
-
-# Diagnostic: stop after the aliases while testing the cat alias.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
 
 # dont let homebrew version mess with system python
 alias python3="/usr/bin/python3"
