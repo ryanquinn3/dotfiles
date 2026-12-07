@@ -1,10 +1,3 @@
-# Ona's devcontainer tooling may run interactive login shells without a TTY
-# to inspect the environment. Avoid terminal plugins and commands in that case;
-# real terminal sessions still load the full interactive configuration.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
-
 # Set ZSHRC_PROFILE=1 before launching zsh to profile startup;
 # the matching `zprof` report is printed at the end of this file.
 [ -n "$ZSHRC_PROFILE" ] && zmodload zsh/zprof
@@ -57,6 +50,10 @@ fpath=(~/.zsh/completions $fpath)
 plugins=(git fzf-tab zsh-yarn-completions tmux)
 source $ZSH/oh-my-zsh.sh
 
+# Diagnostic: keep Oh My Zsh enabled, but skip the rest for Ona's no-TTY probe.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
 
 # fzf (--zsh needs fzf >= 0.48; guard so an older system fzf doesn't error)
 if fzf --zsh >/dev/null 2>&1; then
