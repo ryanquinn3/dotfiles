@@ -30,6 +30,12 @@ fi
 typeset -U path PATH
 export PATH="$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin:/usr/local/opt/openssl@1.1/bin:$HOME/.local/bin"
 
+# Preserve pnpm's macOS home and executable path.
+if [[ $OSTYPE == darwin* ]]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+  export PATH="$PNPM_HOME/bin:$PATH"
+fi
+
 
 export ZSH_COMPLETIONS_DIR="$HOME/.zsh/completions"
 # Editor: inside a VS Code / CDE integrated terminal use code, else gcode.

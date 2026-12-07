@@ -24,6 +24,7 @@
    fi
 
    local migrated=false
+   mkdir -p "$(dirname "$dst")"
 
    # Migrate real file/dir to efs if dst doesn't exist yet
    if [ ! -e "$dst" ] && [ -e "$src" ] && [ ! -L "$src" ]; then
@@ -123,6 +124,7 @@ dirs_to_link+=(
   ".config/ddog"
   ".config/pup"
   ".config/slack-vanta"
+  ".config/snowflake"
   ".cache/mcp2cli"
   ".cache/Homebrew"
   "ai-dev-archives"

@@ -39,7 +39,7 @@ Profile startup with `ZSHRC_PROFILE=1 zsh` (prints `zprof` at end of `.zshrc`).
 
 - `bin/.local/bin/` - personal scripts on `PATH` (`init-claude`, `gcode`, `git-pr-checks`, `watch-ci-status`, `setup-efs`, etc.).
 - `claude/.claude/` - Claude Code config stowed to `~/.claude`: global `CLAUDE.md`, `rules/` (codestyle, testing, planning), `agents/`, `commands/`, `skills/`. Editing these here changes Claude's global behavior after re-stow.
-- `opencode/`, `ghostty/`, `tmux/`, `starship/`, `aerospace/`, `sketchybar/`, `gh-dash/`, `lnav/`, `fd/` - config for those tools, each mirroring its `~/.config` (or `~/`) path.
+- `opencode/`, `ghostty/`, `rex/`, `tmux/`, `starship/`, `aerospace/`, `sketchybar/`, `gh-dash/`, `lnav/`, `fd/` - config for those tools, each mirroring its `~/.config` (or `~/`) path.
 - `brew/Brewfile` - package manifest.
 
 ## Conventions

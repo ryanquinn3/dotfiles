@@ -50,7 +50,7 @@ run_stow_no_fold zsh opencode claude television
 run_stow_git_common
 
 if [[ $OSTYPE == 'darwin'* ]]; then
-  run_stow aerospace ghostty sketchybar docker fresh plannotator
+  run_stow aerospace ghostty rex sketchybar docker plannotator
 
 fi
 
