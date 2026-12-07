@@ -50,11 +50,6 @@ fpath=(~/.zsh/completions $fpath)
 plugins=(git fzf-tab zsh-yarn-completions tmux)
 source $ZSH/oh-my-zsh.sh
 
-# Diagnostic: keep Oh My Zsh enabled, but skip the rest for Ona's no-TTY probe.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
-
 # fzf (--zsh needs fzf >= 0.48; guard so an older system fzf doesn't error)
 if fzf --zsh >/dev/null 2>&1; then
   source <(fzf --zsh)
@@ -102,6 +97,11 @@ if [[ -n "$IS_ON_ONA" ]]; then
   source ~/.zsh/host/cde.zsh
 elif [[ $OSTYPE == 'darwin'* ]]; then
   source ~/.zsh/host/macos.zsh
+fi
+
+# Diagnostic: skip tool initialization after the topic files for Ona probes.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
 fi
 
 # if zoxide is installed, initialize it
