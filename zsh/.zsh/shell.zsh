@@ -40,4 +40,6 @@ load_plugin() {
 }
 
 alias rz="reload_zsh"
-alias l="eza --group-directories-first --icons --long --color=always --icons=always --no-user -a"
+if (( $+commands[eza] )); then
+  alias l="eza --group-directories-first --icons --long --color=always --icons=always --no-user -a"
+fi

@@ -1,6 +1,8 @@
 USE_PYENV=0
 # File to be included when running locally on macos
-alias ls="eza"
+if (( $+commands[eza] )); then
+  alias ls="eza"
+fi
 alias cat="bat"
 
 export DOT_FILES=$HOME/repos/dotfiles
