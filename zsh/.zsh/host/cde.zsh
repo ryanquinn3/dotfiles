@@ -13,6 +13,11 @@
 export DEV_LOG_FORMAT="json"
 export DOCKER_CONFIG=$HOME/.docker
 
+# Diagnostic: stop before VS Code discovery in Ona no-TTY shells.
+if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
+  return
+fi
+
 # vscode bindings to make separate terminals be able to connect to vscode remote
 function vscode_server_bin_path(){
   ls -td "$HOME"/.vscode-server/cli/servers/Stable-*(N) 2>/dev/null | head -1
@@ -92,11 +97,6 @@ alias rstc_wc="restart_container obsidian_web-client.internal_1"
 alias cat="bat"
 alias logs_web="docker compose logs web.internal --tail 100 --no-log-prefix"
 alias logs_wc="docker compose logs web-client.internal --tail 100 --no-log-prefix"
-
-# Diagnostic: only load the first half of the overlay for Ona no-TTY probes.
-if [[ -n "$IS_ON_ONA" && ! -t 0 && ! -t 1 ]]; then
-  return
-fi
 
 # dont let homebrew version mess with system python
 alias python3="/usr/bin/python3"
