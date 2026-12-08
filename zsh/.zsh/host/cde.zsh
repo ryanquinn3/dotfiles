@@ -35,9 +35,8 @@ fi
 # Resolve the server and IPC socket at invocation time; both can change while
 # this terminal remains open.
 unset BROWSER
-if (( $+commands[vscode-browser] )); then
-  export BROWSER="$(command -v vscode-browser)"
-fi
+[ -x "$(command -v tv)" ] && export BROWSER="rex open"
+
 
 function code(){
   # if VSCODE_IPC_HOOK_CLI is not set, find the latest vscode ipc hook socket and set it

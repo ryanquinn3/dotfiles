@@ -29,7 +29,7 @@ _ona_connect() {
       -o ServerAliveInterval=15 \
       -o ServerAliveCountMax=3 \
       -o ConnectTimeout=5 \
-      "$host" "tmux new-session -A -s main"
+      "$host"
     local ec=$? elapsed=$(( $(date +%s) - start ))
 
     (( ec == 0 )) && break

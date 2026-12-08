@@ -113,6 +113,20 @@ function setup_exe() {
   echo "exe.dev dotfiles setup complete. Start a new shell to use zsh."
 }
 
+function install_rex(){
+	if ! command -v rex >/dev/null; then
+  # Other setup can still hold the dpkg lock, which fails the installer outright.
+  for attempt in 1 2 3; do
+    curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh && break
+    if [ "$attempt" -eq 3 ]; then
+      echo "ERROR: rex install failed" >&2
+      exit 1
+    fi
+    sleep 20
+  done
+fi
+}
+
 if [[ "$DOTFILES_PROFILE" == "exe" ]]; then
   setup_exe
   exit $?
@@ -161,6 +175,9 @@ setup_oh_my_zsh
 
 # # make sure default shell is set to zsh
 sudo chsh "$(id -un)" --shell "$(command -v zsh)"
+
+echo "Installing rex"
+install_rex
 
 
 echo "Run \"source ~/.zshrc\" to load the new zsh config."

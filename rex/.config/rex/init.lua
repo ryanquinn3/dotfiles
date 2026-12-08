@@ -93,6 +93,61 @@ rex.action{
   end,
 }
 
+-- Run outside the config action: client actions are queued until it returns,
+-- and only standalone Lua scripts can subscribe to server events.
+local ona_watch_host = [=[
+local endpoint, label = rex.args.endpoint, rex.args.label
+local log_path = os.getenv("HOME") .. "/Library/Logs/rex-ona-connect.log"
+local function trace(message)
+  local f = io.open(log_path, "a")
+  if f then f:write(os.date("!%Y-%m-%dT%H:%M:%SZ"), " host watcher: ", message, "\n"); f:close() end
+end
+local function command(argv)
+  local r, err = rex.exec(argv, { timeout = 30 })
+  if not r then error(tostring(err), 0) end
+  if not r.ok then error(r.stderr ~= "" and r.stderr or "rex command failed", 0) end
+  return r.stdout
+end
+local function hosts()
+  local value, err = rex.json.decode(command({ "rex", "hosts", "list", "--json" }))
+  if not value then error(tostring(err), 0) end
+  return value.hosts or {}
+end
+local existing = {}
+for _, entry in ipairs(hosts()) do
+  if entry.host and entry.host.id then existing[entry.host.id] = true end
+end
+rex.on("hosts_changed", function()
+  local ok, err = pcall(function()
+    for _, entry in ipairs(hosts()) do
+      local host = entry.host or {}
+      if host.id and not existing[host.id] then
+        for _, address in ipairs(host.endpoints or {}) do
+          if address == endpoint then
+            if host.label ~= label then
+              command({ "rex", "hosts", "edit", host.label, "--label", label })
+            end
+            rex.sleep(2)
+            local confirmed = false
+            for _, current in ipairs(hosts()) do
+              if current.host and current.host.id == host.id and current.host.label == label then
+                confirmed = true
+                break
+              end
+            end
+            trace(confirmed and ("renamed added host to " .. label) or "rename did not persist")
+            rex.stop(confirmed and 0 or 1)
+            return
+          end
+        end
+      end
+    end
+  end)
+  if not ok then trace("failed: " .. tostring(err)); rex.stop(1) end
+end)
+trace("watching for host addition")
+]=]
+
 rex.action{
   name = "connect_ona_environment",
   title = "Connect to Ona environment",
@@ -103,11 +158,13 @@ rex.action{
     table.sort(environments, function(a, b)
       return ((a.metadata or {}).lastStartedAt or "") > ((b.metadata or {}).lastStartedAt or "")
     end)
-    local items = {}
+    local items, names = {}, {}
     for _, env in ipairs(environments) do
       if env.id then
         local phase = ((env.status or {}).phase or "unknown"):gsub("^ENVIRONMENT_PHASE_", ""):lower()
-        items[#items + 1] = { id = env.id, title = (env.metadata or {}).name or env.id:sub(1, 8), subtitle = phase }
+        local name = (env.metadata or {}).name
+        names[env.id] = name and name ~= "" and name or env.id
+        items[#items + 1] = { id = env.id, title = names[env.id], subtitle = phase }
       end
     end
     if #items == 0 then error("No Ona environments found", 0) end
@@ -121,6 +178,7 @@ rex.action{
     ona_trace("selected env=" .. id)
     local host = id .. ".ona.environment"
     local endpoint = "ssh://" .. host
+    local desired_label = names[id]
 
     -- SSH starts the Ona environment. Only install when rex is actually absent;
     -- SSH/authentication failures must not be mistaken for a missing install.
@@ -129,42 +187,25 @@ rex.action{
     if not check then error(err, 0) end
     if not check.ok then
       if check.code == 42 and not check.timed_out then
-        ona_command({ "rex", "server", "install", "--yes", endpoint }, 300)
+        ona_command({ "rex", "server", "install", "--yes", "--label", desired_label, endpoint }, 300)
       else
         error("Ona SSH failed: " .. (check.timed_out and "timed out" or check.stderr), 0)
       end
     end
 
-    -- Use the CLI's home-aware host list, including hosts created by install.
-    local hosts = ona_json({ "rex", "hosts", "list", "--json" })
-    local label
-    for _, entry in ipairs(hosts.hosts or {}) do
-      local saved = entry.host or {}
-      for _, address in ipairs(saved.endpoints or {}) do
-        if address == endpoint then label = saved.label; break end
-      end
-      if label then break end
-    end
-    if not label then
-      label = host
-      ona_command({ "rex", "hosts", "add", label, endpoint })
-    end
-
-    local sessions = ona_json({ "rex", "-S", endpoint, "session", "ls", "--json" }).sessions or {}
-    local session = sessions[1]
-    for _, candidate in ipairs(sessions) do
-      if candidate.label == "main" then session = candidate; break end
-    end
-    if not session then
-      session = ona_json({ "rex", "-S", endpoint, "new", "main", "--json" })
-    end
-    if not session.session_id then error("Rex did not return a remote session ID", 0) end
-    -- Rex.app currently rejects client.host.connect from actions. Make the
-    -- remaining manual step visible instead of silently queuing a no-op.
-    ona_trace("remote session=" .. session.session_id .. "; awaiting manual host connection")
-    rex.ui.pick{
-      title = "Environment ready — connect this host in Rex",
-      items = {{ id = "ok", title = label, subtitle = "Connect in Remote Hosts, then open " .. (session.label or "the remote session") }},
-    }
+    -- The app's Add Remote Host dialog does not accept arguments. Put the
+    -- endpoint on the Mac clipboard so it can be pasted into the dialog.
+    local copied, copy_err = rex.exec({ "/usr/bin/pbcopy" }, { stdin = endpoint, timeout = 10 })
+    if not copied then error("Could not copy Ona endpoint: " .. tostring(copy_err), 0) end
+    if not copied.ok then error("Could not copy Ona endpoint: " .. copied.stderr, 0) end
+    local path = os.getenv("PATH") or "/usr/bin:/bin"
+    local rex_bin = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+    local watcher, watch_err = rex.exec.start(
+      { "rex", "do", "-e", ona_watch_host, "--args", rex.json.encode({ endpoint = endpoint, label = desired_label }), "--all", "--for", "5m", "--fail-fast" },
+      { detach = true, env = { PATH = path .. ":/opt/homebrew/bin:/usr/local/bin:" .. rex_bin } }
+    )
+    if not watcher then error("Could not start host watcher: " .. tostring(watch_err), 0) end
+    ona_trace("copied endpoint for host=" .. desired_label .. "; opening Add Remote Host")
+    rex.client.queue("client.host.add")
   end,
 }
